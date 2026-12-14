@@ -1,5 +1,5 @@
 import os
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, redirect, render_template, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
@@ -72,3 +72,15 @@ class CreateLinkForm(FlaskForm):
         },
     )
     submit = SubmitField("Create Link")
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/create")
+def create():
+    return render_template("create.html")
+
+@app.route("/visit/<alias>")
+def visit(alias):
+    pass
