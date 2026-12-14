@@ -1,5 +1,5 @@
-
 import os
+from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
@@ -7,15 +7,24 @@ from wtforms import StringField, SubmitField
 from wtforms.validators import InputRequired, Length, Regexp, URL
 from sqlalchemy.exc import IntegrityError
 
+# Load the environment variables from .env
+# Retrieve the SECRET_KEY
+# Raise an error if SECRET_KEY not found
+load_dotenv()
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY not set")
+
 # Retrieve the full path from where the file is
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # Store database in data directory
-DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "database.db"))
+DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "data", "database.db"))
 
 # Create a new Flask application and set the Flask configurations
 app = Flask(__name__)
 app.config.update(
+    SECRET_KEY=SECRET_KEY,
     SQLALCHEMY_DATABASE_URI=f"sqlite:///{DATABASE_PATH}",
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
 )
@@ -97,3 +106,10 @@ def create():
 @app.route("/visit/<link_alias>")
 def visit(link_alias):
     return redirect("")
+
+
+with app.app_context():
+    db.create_all()
+
+if __name__ == "__main__":
+    app.run(debug=True)
