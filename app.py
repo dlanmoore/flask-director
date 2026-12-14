@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for, flash
+from flask import Flask, redirect, render_template, url_for, flash, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
@@ -115,6 +115,8 @@ def create():
 
         try:
             db.session.commit()
+            flash("Link created successfully", "success")
+            return redirect(url_for("create"))
         except IntegrityError:
             db.session.rollback()
             flash("Alias already exists", "error")
@@ -122,13 +124,25 @@ def create():
     return render_template("create.html", form=create_link_form)
 
 
-@app.route("/visit")
+@app.route("/visit", methods=["GET", "POST"])
 def visit():
-    return render_template("visit.html")
+    visit_link_form = VisitLinkForm()
+
+    if visit_link_form.validate_on_submit():
+        link_alias = visit_link_form.alias.data
+        return redirect(url_for("visit_url", link_alias=link_alias))
+
+    return render_template("visit.html", form=visit_link_form)
+
 
 @app.route("/visit/<link_alias>")
 def visit_url(link_alias):
-    return redirect("")
+    link = LinkModel.query.filter_by(alias=link_alias).first()
+
+    if link is None:
+        abort(404)
+
+    return redirect(link.destination_url, code=302)
 
 
 with app.app_context():

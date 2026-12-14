@@ -8,18 +8,12 @@
 
 <section class="form-card">
 
-  <h2>Create a link</h2>
+  <h2>Visit a link</h2>
 
   <form method="post" action="">
 
     {{ form.hidden_tag() }}
 
-    <div class="field">
-
-      {{ form.destination_url.label(class="sr-only") }}
-      {{ form.destination_url(required=True) }}
-
-    </div>
     <div class="field">
 
       {{ form.alias.label(class="sr-only") }}
