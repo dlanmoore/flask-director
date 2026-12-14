@@ -8,7 +8,7 @@ from wtforms.validators import InputRequired, Length, Regexp, URL
 # Retrieve the full path from where the file is
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
-# Store databse in data directory
+# Store database in data directory
 DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "database.db"))
 
 # Create a new Flask application and set the Flask configurations
@@ -36,7 +36,7 @@ id = Creates an automatically incrementing primary key (int)
 alias = Must conform to MAX_ALIAS_LENGTH, no duplicates, cannot be NULL
 url = Must conform to MAX_URL_LENGTH, cannot be NULL
 """
-class url(db.Model):
+class URLModel(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
     url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
@@ -83,4 +83,4 @@ def create():
 
 @app.route("/visit/<alias>")
 def visit(alias):
-    pass
+    return redirect("")
