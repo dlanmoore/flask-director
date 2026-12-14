@@ -77,6 +77,25 @@ class CreateLinkForm(FlaskForm):
     )
     submit = SubmitField("Create Link")
 
+class VisitLinkForm(FlaskForm):
+    alias = StringField(
+        "URL Alias",
+        validators=[
+            InputRequired(),
+            Length(min=MIN_ALIAS_LENGTH, max=MAX_ALIAS_LENGTH),
+            Regexp(
+                r"^[A-Za-z0-9_-]+$",
+                message="URL alias may only contain letters, numbers, underscores, and dashes.",
+            ),
+        ],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={
+            "placeholder": "Link Alias",
+            "maxlength": MAX_ALIAS_LENGTH,
+        },
+    )
+    submit = SubmitField("Visit Link")
+
 
 @app.route("/")
 def index():
@@ -103,8 +122,12 @@ def create():
     return render_template("create.html", form=create_link_form)
 
 
+@app.route("/visit")
+def visit():
+    return render_template("visit.html")
+
 @app.route("/visit/<link_alias>")
-def visit(link_alias):
+def visit_url(link_alias):
     return redirect("")
 
 
