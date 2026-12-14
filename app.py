@@ -2,6 +2,8 @@ import os
 from flask import Flask, redirect, render_template, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
+from wtforms import StringField, SubmitField
+from wtforms.validators import InputRequired, Length, Regexp, URL
 
 # Retrieve the full path from where the file is
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -23,16 +25,50 @@ db = SQLAlchemy(app)
 
 # Define constant variables
 MAX_ALIAS_LENGTH = 50
-MAX_URL_LENGTH = 2
+MIN_ALIAS_LENGTH = 1
+MAX_URL_LENGTH = 2048
+MIN_URL_LENGTH = 1
 
 """
-LINK DATABASE SCHEMA
+URL DATABASE SCHEMA
 db.Model = Inherits from the Database Model for SQLAlchemy
 id = Creates an automatically incrementing primary key (int)
 alias = Must conform to MAX_ALIAS_LENGTH, no duplicates, cannot be NULL
 url = Must conform to MAX_URL_LENGTH, cannot be NULL
 """
-class Link(db.Model):
+class url(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
     url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
+
+class CreateLinkForm(FlaskForm):
+    url = StringField(
+        "URL",
+        validators=[
+            InputRequired(),
+            Length(min=MIN_URL_LENGTH, max=MAX_URL_LENGTH),
+            URL(),
+        ],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={
+            "placeholder": "Full URL",
+            "maxlength": MAX_URL_LENGTH,
+        },
+    )
+    alias = StringField(
+        "URL Alias",
+        validators=[
+            InputRequired(),
+            Length(min=MIN_ALIAS_LENGTH, max=MAX_ALIAS_LENGTH),
+            Regexp(
+                r"^[A-Za-z0-9_-]+$",
+                message="URL alias may only contain letters, numbers, underscores, and dashes.",
+            ),
+        ],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={
+            "placeholder": "Link Alias",
+            "maxlength": MAX_ALIAS_LENGTH,
+        },
+    )
+    submit = SubmitField("Create Link")
