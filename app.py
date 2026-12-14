@@ -1,9 +1,11 @@
+
 import os
 from flask import Flask, redirect, render_template, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
 from wtforms.validators import InputRequired, Length, Regexp, URL
+from sqlalchemy.exc import IntegrityError
 
 # Retrieve the full path from where the file is
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -12,11 +14,9 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "database.db"))
 
 # Create a new Flask application and set the Flask configurations
-# SQLALCHEMY_DATABASE_URI: where SQLAlchemy stores and accesses the DB
-# SQLALCHEMY_TRACK_MODIFICATIONS: do not store any modifications in memory
 app = Flask(__name__)
 app.config.update(
-    SQLALCHEMY_DATABASE_URI=f"sqlite:///{os.path.join(BASE_DIR, 'database.db')}",
+    SQLALCHEMY_DATABASE_URI=f"sqlite:///{DATABASE_PATH}",
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
 )
 
@@ -29,20 +29,15 @@ MIN_ALIAS_LENGTH = 1
 MAX_URL_LENGTH = 2048
 MIN_URL_LENGTH = 1
 
-"""
-URL DATABASE SCHEMA
-db.Model = Inherits from the Database Model for SQLAlchemy
-id = Creates an automatically incrementing primary key (int)
-alias = Must conform to MAX_ALIAS_LENGTH, no duplicates, cannot be NULL
-url = Must conform to MAX_URL_LENGTH, cannot be NULL
-"""
-class URLModel(db.Model):
+
+class LinkModel(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    destination_url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
     alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
-    url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
+
 
 class CreateLinkForm(FlaskForm):
-    url = StringField(
+    destination_url = StringField(
         "URL",
         validators=[
             InputRequired(),
@@ -73,14 +68,32 @@ class CreateLinkForm(FlaskForm):
     )
     submit = SubmitField("Create Link")
 
+
 @app.route("/")
 def index():
     return render_template("index.html")
 
-@app.route("/create")
-def create():
-    return render_template("create.html")
 
-@app.route("/visit/<alias>")
-def visit(alias):
+@app.route("/create", methods=["GET", "POST"])
+def create():
+    create_link_form = CreateLinkForm()
+
+    if create_link_form.validate_on_submit():
+        new_link = LinkModel(
+            destination_url=create_link_form.destination_url.data,
+            alias=create_link_form.alias.data
+        )
+        db.session.add(new_link)
+
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Alias already exists", "error")
+
+    return render_template("create.html", form=create_link_form)
+
+
+@app.route("/visit/<link_alias>")
+def visit(link_alias):
     return redirect("")
