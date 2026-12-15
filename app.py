@@ -144,6 +144,9 @@ def visit_url(link_alias):
 
     return redirect(link.destination_url, code=302)
 
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
 
 with app.app_context():
     db.create_all()
