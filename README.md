@@ -17,5 +17,7 @@ A URL shortening application built with Flask, featuring custom link aliases, a 
 - Add link expiry
   
 ## Known Issues:
+- No known issues as of 2026-12-15
+#
 
 Hosted at [director.dylanmoore.uk](https://director.dylanmoore.uk)
