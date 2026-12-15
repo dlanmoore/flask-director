@@ -23,7 +23,7 @@ nano .env
 mkdir -p ~/flask-director/data
 
 # Build container image
-docker build -t flask-director -f Containerfile .
+docker build -t flask-director .
 
 # Run container
 docker run -d \
