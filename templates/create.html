@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/copyURL.js') }}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -26,9 +29,11 @@
       {{ form.alias(required=True) }}
 
     </div>
-
-    {{ form.submit() }}
-
+    {% if submitted %}
+        <button type="button" id="copy-url-btn" data-full-alias-link="{{ full_alias_link }}">Copy URL</button>
+    {% else %}
+        {{ form.submit() }}
+    {% endif %}
   </form>
 
 </section>

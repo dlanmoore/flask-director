@@ -75,11 +75,6 @@ class CreateLinkForm(FlaskForm):
             "maxlength": MAX_ALIAS_LENGTH,
         },
     )
-    copyLink = StringField(
-        "Copy Link",
-        validators=[Optional()],
-        render_kw={"placeholder": "Copy Link"}
-    ),
     submit = SubmitField("Create Link")
 
 class VisitLinkForm(FlaskForm):
@@ -101,6 +96,9 @@ class VisitLinkForm(FlaskForm):
     )
     submit = SubmitField("Visit Link")
 
+def generate_alias_url(alias):
+    return f"https://director.dylanmoore.uk/visit/{alias}"
+
 
 @app.route("/")
 def index():
@@ -121,7 +119,10 @@ def create():
         try:
             db.session.commit()
             flash("Link created successfully", "success")
-            return redirect(url_for("create"))
+            full_alias_link = generate_alias_url(new_link.alias)
+
+            return render_template("create.html", form=create_link_form, submitted=True, full_alias_link=full_alias_link)
+
         except IntegrityError:
             db.session.rollback()
             flash("Alias already exists", "error")
