@@ -4,7 +4,7 @@ from flask import Flask, redirect, render_template, url_for, flash, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
-from wtforms.validators import InputRequired, Length, Regexp, URL
+from wtforms.validators import InputRequired, Length, Regexp, URL, Optional
 from sqlalchemy.exc import IntegrityError
 
 # Load the environment variables from .env
@@ -75,6 +75,11 @@ class CreateLinkForm(FlaskForm):
             "maxlength": MAX_ALIAS_LENGTH,
         },
     )
+    copyLink = StringField(
+        "Copy Link",
+        validators=[Optional()],
+        render_kw={"placeholder": "Copy Link"}
+    ),
     submit = SubmitField("Create Link")
 
 class VisitLinkForm(FlaskForm):
