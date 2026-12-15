@@ -16,4 +16,4 @@ A URL shortening application built with Flask, featuring custom link aliases, a 
   
 ## Known Issues:
 
-Hosted at [chat.dylanmoore.uk](https://chat.dylanmoore.uk)
+Hosted at [director.dylanmoore.uk](https://director.dylanmoore.uk)
