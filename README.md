@@ -14,6 +14,7 @@ A URL shortening application built with Flask, featuring custom link aliases, a 
 - **COMPLETED:** Add a 404 page.
 - Add rate limiting.
 - Implement a Containerfile for Docker compatibility
+- Add link expiry
   
 ## Known Issues:
 
