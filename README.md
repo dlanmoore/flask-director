@@ -9,15 +9,42 @@ A URL shortening application built with Flask, featuring custom link aliases, a 
 - **Input Validation:** Destination URLs and link aliases are validated to prevent invalid input.
 - **Cross-site Request Forgery Protection:** Flask-WTF provides protection against CSRF.
 
+## Deployment Instructions:
+
+```bash
+# Clone repository
+git clone https://github.com/dlanmoore/flask-director.git
+cd flask-director
+
+# Create environment file
+nano .env
+
+# Create persistent storage
+mkdir -p ~/flask-director/data
+
+# Build container image
+docker build -t flask-director -f Containerfile .
+
+# Run container
+docker run -d \
+  --name flask-director \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  -v ~/flask-director/data:/app/instance \
+  --env-file .env \
+  flask-director
+```
+
 ## TODO:
 
 - **COMPLETED:** Add a 404 page.
 - Add rate limiting.
-- Implement a Containerfile for Docker compatibility
+- **COMPLETED:** Implement a Dockerfile
 - Add link expiry
   
 ## Known Issues:
 - No known issues as of 2026-12-15
+
 #
 
 Hosted at [director.dylanmoore.uk](https://director.dylanmoore.uk)
