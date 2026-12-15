@@ -25,7 +25,7 @@ nav a {
   text-decoration: none;
 }
 
-#links {
+#nav-links {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -36,7 +36,7 @@ nav a {
   background-color: #14507e;
 }
 
-#links a {
+#nav-links a {
   font-family: "Kumbh Sans", sans-serif;
   text-decoration: none;
   color: white;

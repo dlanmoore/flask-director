@@ -96,7 +96,7 @@ class VisitLinkForm(FlaskForm):
     )
     submit = SubmitField("Visit Link")
 
-def generate_alias_url(alias):
+def build_full_visit_url(alias):
     return f"https://director.dylanmoore.uk/visit/{alias}"
 
 
@@ -119,9 +119,9 @@ def create():
         try:
             db.session.commit()
             flash("Link created successfully", "success")
-            full_alias_link = generate_alias_url(new_link.alias)
+            full_visit_url = build_full_visit_url(new_link.alias)
 
-            return render_template("create.html", form=create_link_form, submitted=True, full_alias_link=full_alias_link)
+            return render_template("create.html", form=create_link_form, submitted=True, full_visit_url=full_visit_url)
 
         except IntegrityError:
             db.session.rollback()

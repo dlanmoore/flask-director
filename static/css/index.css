@@ -11,14 +11,14 @@ main {
   align-items: center;
 }
 
-#main {
+#main-content {
   max-width: 650px;
   padding: 0 20px;
   text-align: center;
 }
 
 p {
-  padding: 10px 0px;
+  padding: 10px 0;
   font-size: 19px;
   line-height: 1.7;
   color: #666;
