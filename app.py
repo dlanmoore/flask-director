@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for, flash, abort
+from flask import Flask, redirect, render_template, url_for, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
@@ -118,14 +118,18 @@ def create():
 
         try:
             db.session.commit()
-            flash("Link created successfully", "success")
             full_visit_url = build_full_visit_url(new_link.alias)
 
-            return render_template("create.html", form=create_link_form, submitted=True, full_visit_url=full_visit_url)
+            return render_template(
+                "create.html",
+                form=create_link_form,
+                submitted=True,
+                full_visit_url=full_visit_url,
+            )
 
         except IntegrityError:
             db.session.rollback()
-            flash("Alias already exists", "error")
+            create_link_form.alias.errors.append("Alias already exists")
 
     return render_template("create.html", form=create_link_form)
 

@@ -19,11 +19,17 @@
         {{ form.destination_url.label(class="sr-only") }}
         {{ form.destination_url(required=True) }}
       </div>
+      {% for error in form.destination_url.errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
 
       <div class="field">
         {{ form.alias.label(class="sr-only") }}
         {{ form.alias(required=True) }}
       </div>
+      {% for error in form.alias.errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
 
       {% if submitted %}
         <button type="button" id="copy-url-button" data-full-visit-url="{{ full_visit_url }}">Copy URL</button>

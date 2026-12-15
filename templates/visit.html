@@ -16,6 +16,9 @@
         {{ form.alias.label(class="sr-only") }}
         {{ form.alias(required=True) }}
       </div>
+      {% for error in form.alias.errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
 
       {{ form.submit() }}
     </form>
