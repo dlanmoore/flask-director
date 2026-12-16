@@ -4,7 +4,7 @@ from flask import Flask, abort, redirect, render_template, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import IntegrityError
-from wtforms import StringField, SubmitField
+from wtforms import StringField, SubmitField, SelectField
 from wtforms.validators import InputRequired, Length, Regexp, URL
 
 # Load the environment variables from .env
@@ -19,9 +19,7 @@ if not SECRET_KEY:
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # Store database in the data directory at the project root
-DATABASE_PATH = os.environ.get(
-    "DATABASE_PATH", os.path.join(os.path.dirname(BASE_DIR), "data", "database.db")
-)
+DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(os.path.dirname(BASE_DIR), "data", "database.db"))
 
 # Create a new Flask application and set the Flask configurations
 app = Flask(__name__)
@@ -44,9 +42,8 @@ MIN_URL_LENGTH = 1
 class LinkModel(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     destination_url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
-    alias = db.Column(
-        db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False
-    )
+    alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
+    expiry = db.Column(db.DateTime, nullable=False)
 
 
 class CreateLinkForm(FlaskForm):
@@ -81,6 +78,16 @@ class CreateLinkForm(FlaskForm):
             "placeholder": "Link Alias",
             "maxlength": MAX_ALIAS_LENGTH,
         },
+    )
+    expiry = SelectField(
+        "Expiry",
+        choices=[
+            ("never", "Never"),
+            ("1", "1 day"),
+            ("7", "7 days"),
+            ("30", "30 days"),
+        ],
+        default="never"
     )
     submit = SubmitField("Create Link")
 
