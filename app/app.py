@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+from datetime import datetime, timedelta
 from flask import Flask, abort, redirect, render_template, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
@@ -37,13 +38,19 @@ MAX_ALIAS_LENGTH = 50
 MIN_ALIAS_LENGTH = 1
 MAX_URL_LENGTH = 2048
 MIN_URL_LENGTH = 1
+EXPIRY_OPTIONS = {
+    "never": None,
+    "1": timedelta(seconds=30),
+    "7": timedelta(days=7),
+    "30": timedelta(days=30),
+}
 
 
 class LinkModel(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     destination_url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
     alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
-    expiry = db.Column(db.DateTime, nullable=False)
+    expiry = db.Column(db.DateTime)
 
 
 class CreateLinkForm(FlaskForm):
@@ -87,7 +94,8 @@ class CreateLinkForm(FlaskForm):
             ("7", "7 days"),
             ("30", "30 days"),
         ],
-        default="never"
+        default="never",
+        validators=[InputRequired()]
     )
     submit = SubmitField("Create Link")
 
@@ -129,9 +137,14 @@ def create():
     create_link_form = CreateLinkForm()
 
     if create_link_form.validate_on_submit():
+
+        expiry_duration = EXPIRY_OPTIONS[create_link_form.expiry.data]
+        expiry_date = (datetime.now() + expiry_duration if expiry_duration is not None else None)
+
         new_link = LinkModel(
             destination_url=create_link_form.destination_url.data,
             alias=create_link_form.alias.data,
+            expiry=expiry_date
         )
         db.session.add(new_link)
 
@@ -170,6 +183,9 @@ def visit_url(link_alias):
 
     if link is None:
         abort(404)
+
+    if link.expiry is not None and link.expiry <= datetime.now():
+        return abort(410) # HTTP status code for gone
 
     return redirect(link.destination_url, code=302)
 
