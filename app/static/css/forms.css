@@ -61,7 +61,7 @@ main {
   cursor: pointer;
 }
 
-.form-card form input[type="submit"]:hover
+.form-card form input[type="submit"]:hover,
 #copy-url-button:hover {
   background-color: #14507e;
 }

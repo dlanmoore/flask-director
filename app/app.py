@@ -1,11 +1,11 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for, abort
+from flask import Flask, abort, redirect, render_template, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField
-from wtforms.validators import InputRequired, Length, Regexp, URL, Optional
 from sqlalchemy.exc import IntegrityError
+from wtforms import StringField, SubmitField
+from wtforms.validators import InputRequired, Length, Regexp, URL
 
 # Load the environment variables from .env
 # Retrieve the SECRET_KEY
@@ -18,8 +18,10 @@ if not SECRET_KEY:
 # Retrieve the full path from where the file is
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
-# Store database in data directory
-DATABASE_PATH = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "data", "database.db"))
+# Store database in the data directory at the project root
+DATABASE_PATH = os.environ.get(
+    "DATABASE_PATH", os.path.join(os.path.dirname(BASE_DIR), "data", "database.db")
+)
 
 # Create a new Flask application and set the Flask configurations
 app = Flask(__name__)
@@ -42,7 +44,9 @@ MIN_URL_LENGTH = 1
 class LinkModel(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     destination_url = db.Column(db.String(MAX_URL_LENGTH), nullable=False)
-    alias = db.Column(db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False)
+    alias = db.Column(
+        db.String(MAX_ALIAS_LENGTH), unique=True, index=True, nullable=False
+    )
 
 
 class CreateLinkForm(FlaskForm):
@@ -66,7 +70,10 @@ class CreateLinkForm(FlaskForm):
             Length(min=MIN_ALIAS_LENGTH, max=MAX_ALIAS_LENGTH),
             Regexp(
                 r"^[A-Za-z0-9_-]+$",
-                message="URL alias may only contain letters, numbers, underscores, and dashes.",
+                message=(
+                    "URL alias may only contain letters, numbers, "
+                    "underscores, and dashes."
+                ),
             ),
         ],
         filters=[lambda value: value.strip() if value else value],
@@ -77,6 +84,7 @@ class CreateLinkForm(FlaskForm):
     )
     submit = SubmitField("Create Link")
 
+
 class VisitLinkForm(FlaskForm):
     alias = StringField(
         "URL Alias",
@@ -85,7 +93,10 @@ class VisitLinkForm(FlaskForm):
             Length(min=MIN_ALIAS_LENGTH, max=MAX_ALIAS_LENGTH),
             Regexp(
                 r"^[A-Za-z0-9_-]+$",
-                message="URL alias may only contain letters, numbers, underscores, and dashes.",
+                message=(
+                    "URL alias may only contain letters, numbers, "
+                    "underscores, and dashes."
+                ),
             ),
         ],
         filters=[lambda value: value.strip() if value else value],
@@ -95,6 +106,7 @@ class VisitLinkForm(FlaskForm):
         },
     )
     submit = SubmitField("Visit Link")
+
 
 def build_full_visit_url(alias):
     return f"https://director.dylanmoore.uk/visit/{alias}"
@@ -112,7 +124,7 @@ def create():
     if create_link_form.validate_on_submit():
         new_link = LinkModel(
             destination_url=create_link_form.destination_url.data,
-            alias=create_link_form.alias.data
+            alias=create_link_form.alias.data,
         )
         db.session.add(new_link)
 
@@ -154,9 +166,11 @@ def visit_url(link_alias):
 
     return redirect(link.destination_url, code=302)
 
+
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html"), 404
+
 
 with app.app_context():
     db.create_all()
