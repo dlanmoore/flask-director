@@ -40,7 +40,7 @@ docker run -d \
 - **COMPLETED:** Add a 404 page.
 - Add rate limiting.
 - **COMPLETED:** Implement a Dockerfile
-- Add link expiry
+- **COMPLETED:** Add link expiry
   
 ## Known Issues:
 - No known issues as of 2026-12-15
