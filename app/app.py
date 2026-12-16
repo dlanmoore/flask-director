@@ -89,10 +89,10 @@ class CreateLinkForm(FlaskForm):
     expiry = SelectField(
         "Expiry",
         choices=[
-            ("never", "Never"),
-            ("1", "1 day"),
-            ("7", "7 days"),
-            ("30", "30 days"),
+            ("never", "Expires: Never"),
+            ("1", "Expires in: 1 day"),
+            ("7", "Expires in: 7 days"),
+            ("30", "Expires in: 30 days"),
         ],
         default="never",
         validators=[InputRequired()]

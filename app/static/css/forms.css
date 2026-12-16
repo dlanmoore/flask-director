@@ -34,7 +34,8 @@ main {
   display: flex;
 }
 
-.field input {
+.field input,
+.field select {
   flex: 1;
   min-width: 0;
   padding: 10px;
@@ -44,7 +45,8 @@ main {
   background-color: #ffffff;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
   outline: 2px solid #1a659e;
   outline-offset: -1px;
 }
@@ -64,6 +66,28 @@ main {
 .form-card form input[type="submit"]:hover,
 #copy-url-button:hover {
   background-color: #14507e;
+}
+
+/* Expiry dropdown prefix */
+.expiry-field {
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+}
+
+.expiry-field span {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.expiry-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: none;
 }
 
 .form-card .error {
